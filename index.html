@@ -59,7 +59,11 @@
   .note { background: #fff8e6; border: 1px solid #f1d9a0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
-  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } main { padding: 12px; } }
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; } main { padding: 12px; }
+    nav { flex-wrap: wrap; } nav button { padding: 5px 9px; }
+    .stat { min-width: 0; flex: 1 1 28%; padding: 6px 8px; } .stat b { font-size: 17px; }
+  }
 </style>
 </head>
 <body>
