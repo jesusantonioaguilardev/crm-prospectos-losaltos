@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM de prospectos · Clínica Los Altos</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2733; --muted: #5d6b7a; --line: #dde3ea;
+    --brand: #1f5f7a; --brand-soft: #e5f0f5; --ok: #2e7d4f; --warn: #a3620a; --bad: #9b2c2c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 18px; margin: 0; }
+  header small { opacity: .85; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+  nav button[aria-selected="true"] { background: #fff; color: var(--brand); }
+  main { padding: 16px 20px 40px; max-width: 1400px; margin: 0 auto; }
+  section[hidden] { display: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  input, select, textarea { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  textarea { width: 100%; min-height: 70px; }
+  button.b { font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.b.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  button.b:focus-visible, nav button:focus-visible, a:focus-visible { outline: 2px solid #f0b429; outline-offset: 2px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 110px; cursor: pointer; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .stat.active { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1050px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafbfc; position: sticky; top: 0; }
+  tr:hover td { background: #fbfdfe; }
+  td .name { font-weight: 600; }
+  td .sub { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); }
+  .pill.Alta { background: #fdecea; color: var(--bad); }
+  .pill.Media { background: #fff4e0; color: var(--warn); }
+  .late { color: var(--bad); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 4px; }
+  .actions a, .actions button { font-size: 13px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); }
+  dialog { border: none; border-radius: 10px; padding: 0; width: min(760px, 96vw); }
+  dialog::backdrop { background: rgba(20,30,40,.45); }
+  dialog form { padding: 18px 20px; }
+  dialog h2 { margin: 0 0 12px; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .grid label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
+  .grid .full { grid-column: 1 / -1; }
+  .dlg-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .tpl { white-space: pre-wrap; background: #fafbfc; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+  .note { background: #fff8e6; border: 1px solid #f1d9a0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } main { padding: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CRM de prospectos · Clínica Los Altos</h1>
+    <small>Psicólogos de Sonora para convenio de referencia de pacientes</small>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-tab="prospectos" aria-selected="true">Prospectos</button>
+    <button role="tab" data-tab="plantillas" aria-selected="false">Plantillas</button>
+    <button role="tab" data-tab="ayuda" aria-selected="false">Cómo usarlo</button>
+  </nav>
+</header>
+
+<main>
+  <!-- PROSPECTOS -->
+  <section id="tab-prospectos">
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Buscar nombre, enfoque, dirección…" aria-label="Buscar" style="flex:1;min-width:200px">
+      <select id="fCiudad" aria-label="Ciudad"><option value="">Todas las ciudades</option></select>
+      <select id="fPrioridad" aria-label="Prioridad">
+        <option value="">Toda prioridad</option><option>Alta</option><option>Media</option><option>Base</option>
+      </select>
+      <label style="font-size:14px"><input type="checkbox" id="fPendientes"> Solo acciones vencidas o de hoy</label>
+      <button class="b primary" id="btnNuevo">+ Nuevo prospecto</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Prospecto</th><th>Ciudad / consultorio</th><th>Contacto</th><th>Etapa</th>
+          <th>Último contacto</th><th>Próxima acción</th><th>Fuente</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <button class="b" id="btnExportJson">Descargar respaldo (JSON)</button>
+      <button class="b" id="btnExportCsv">Exportar a Excel (CSV)</button>
+      <label class="b" style="cursor:pointer">Importar respaldo <input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+      <span style="color:var(--muted);font-size:13px" id="savedInfo"></span>
+    </div>
+  </section>
+
+  <!-- PLANTILLAS -->
+  <section id="tab-plantillas" hidden>
+    <div class="note">Las plantillas <b>no se envían solas</b>. Los botones solo copian el texto o abren WhatsApp o tu correo con el mensaje ya escrito; tú lo revisas y decides si lo mandas.</div>
+    <div class="card">
+      <h3>Tus datos (para firmar los mensajes)</h3>
+      <div class="grid">
+        <label>Tu nombre<input id="cfgNombre" placeholder="Ej. Ana López"></label>
+        <label>Tu cargo<input id="cfgCargo" placeholder="Ej. Vinculación institucional"></label>
+        <label>Tu teléfono o WhatsApp<input id="cfgTel" placeholder="662 380 0030"></label>
+        <label>Tu correo<input id="cfgCorreo" placeholder="correo@saludlosaltos.com"></label>
+      </div>
+    </div>
+    <div class="bar">
+      <label>Vista previa con: <select id="tplProspecto"></select></label>
+    </div>
+    <div id="tplList"></div>
+  </section>
+
+  <!-- AYUDA -->
+  <section id="tab-ayuda" hidden>
+    <div class="card">
+      <h3>Cómo usarlo</h3>
+      <ol>
+        <li><b>Empieza por prioridad Alta.</b> Son quienes ya trabajan adicciones y es más probable que necesiten referir a internamiento, al ambulatorio o al pellet de naltrexona. La prioridad Media incluye depresión, crisis y clínicas con varios terapeutas, perfiles a quienes les interesa TMS.</li>
+        <li><b>Completa el contacto.</b> Muchos perfiles no publican teléfono. Abre la <i>Fuente</i> (Doctoralia o Psicología y Mente), busca el sitio web o las redes del consultorio y anota ahí lo que encuentres. Usa solo datos profesionales publicados.</li>
+        <li><b>Contacta.</b> En <i>Acciones</i>, «WhatsApp» y «Correo» abren tu app con la plantilla ya llenada y «Guion» muestra qué decir por teléfono. Tú revisas y envías.</li>
+        <li><b>Registra.</b> Después de cada contacto, pulsa «Editar» y cambia la etapa, anota la fecha, la próxima acción con su fecha y tus notas. El marcador «Solo acciones vencidas o de hoy» te muestra a quién le toca seguimiento.</li>
+        <li><b>Etapas:</b> Por contactar → Contactado → Interesado → Reunión → Convenio (o Descartado).</li>
+        <li><b>Agrega prospectos</b> con «+ Nuevo prospecto». Anota siempre la fuente y su liga.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Dónde se guardan tus datos</h3>
+      <p>La página es pública en GitHub Pages, pero <b>tu seguimiento no</b>. Etapas, fechas, notas y prospectos nuevos se guardan solo en este navegador. La lista inicial solo trae datos que los profesionales ya publican en directorios.</p>
+      <ul>
+        <li>Si borras los datos del navegador o cambias de computadora, se pierde el seguimiento. Usa <b>«Descargar respaldo (JSON)»</b> cada semana y guárdalo en tu computadora o en Drive.</li>
+        <li>Para pasarlo a otra computadora o a un compañero: descarga el respaldo y en el otro equipo usa «Importar respaldo».</li>
+        <li>«Exportar a Excel (CSV)» genera una tabla para abrir en Excel o en Google Sheets.</li>
+        <li>No escribas datos de pacientes en las notas. Este CRM es solo para profesionales.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Datos de la clínica que usan las plantillas</h3>
+      <p>Citas: Centro Médico Avanzado, Calle Gral. José María Yáñez 21, San Benito, Hermosillo. Teléfono y WhatsApp 662 380 0030. Admisiones urgentes 24/7: 662 138 7801. Instagram @losaltosclinica. Folletos: <a href="https://saludlosaltos.com/pdf/folleto-los-altos.pdf" target="_blank" rel="noopener">Los Altos</a> · <a href="https://saludlosaltos.com/pdf/folleto-tms-depresion.pdf" target="_blank" rel="noopener">TMS para la depresión</a>.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Diálogo editar / nuevo -->
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h2 id="dlgTitle">Prospecto</h2>
+    <div class="grid">
+      <label class="full">Nombre<input name="nombre" required></label>
+      <label class="full">Especialidad o enfoque<input name="enfoque"></label>
+      <label>Ciudad<input name="ciudad" list="ciudades"></label>
+      <label>Prioridad<select name="prioridad"><option>Alta</option><option>Media</option><option>Base</option></select></label>
+      <label class="full">Consultorio o dirección<input name="direccion"></label>
+      <label>Teléfono o WhatsApp<input name="telefono" inputmode="tel"></label>
+      <label>Correo<input name="correo" type="email"></label>
+      <label class="full">Sitio web o red social<input name="web"></label>
+      <label>Fuente del dato<input name="fuente" required placeholder="Ej. Doctoralia (perfil)"></label>
+      <label>Liga de la fuente<input name="url" type="url" placeholder="https://…"></label>
+      <label>Etapa<select name="etapa"></select></label>
+      <label>Fecha del último contacto<input name="ultimoContacto" type="date"></label>
+      <label>Próxima acción<input name="proximaAccion" placeholder="Ej. Llamar para agendar reunión"></label>
+      <label>Fecha de la próxima acción<input name="proximaFecha" type="date"></label>
+      <label class="full">Notas<textarea name="notas"></textarea></label>
+    </div>
+    <div class="dlg-foot">
+      <button class="b" type="button" id="btnBorrar" style="color:var(--bad)">Eliminar</button>
+      <span>
+        <button class="b" value="cancel" formnovalidate>Cancelar</button>
+        <button class="b primary" value="ok" id="btnGuardar">Guardar</button>
+      </span>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgGuion">
+  <form method="dialog" style="padding:18px 20px">
+    <h2>Guion de llamada</h2>
+    <div class="tpl" id="guionText"></div>
+    <div class="dlg-foot"><span></span><button class="b primary">Cerrar</button></div>
+  </form>
+</dialog>
+
+<datalist id="ciudades"><option>Hermosillo</option><option>Ciudad Obregón</option><option>Nogales</option><option>Guaymas</option><option>San Luis Río Colorado</option><option>Navojoa</option><option>Caborca</option></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="datos-iniciales.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
